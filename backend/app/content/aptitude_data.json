@@ -1,0 +1,766 @@
+[
+ {
+  "id": "qa-01",
+  "category": "Quantitative Aptitude",
+  "topic": "Percentages",
+  "difficulty": "Easy",
+  "question": "What is 20% of 450?",
+  "options": [
+   "80",
+   "90",
+   "100",
+   "70"
+  ],
+  "answer": 1,
+  "explanation": "20% = 20/100 = 1/5. 450 ÷ 5 = 90.",
+  "shortcut": "20% = one-fifth: divide by 5.",
+  "calc": "Fraction(20,100)*450",
+  "similar": [
+   "What is 15% of 360?"
+  ]
+ },
+ {
+  "id": "qa-02",
+  "category": "Quantitative Aptitude",
+  "topic": "Profit and Loss",
+  "difficulty": "Easy",
+  "question": "An article is bought for ₹800 and sold for ₹920. What is the profit percentage?",
+  "options": [
+   "12%",
+   "15%",
+   "18%",
+   "10%"
+  ],
+  "answer": 1,
+  "explanation": "Profit = 920 − 800 = 120. Profit % = 120/800 × 100 = 15%.",
+  "shortcut": "Profit % is always on cost price.",
+  "calc": "Fraction(920-800,800)*100",
+  "similar": [
+   "Loss % when CP is ₹500 and SP is ₹460"
+  ]
+ },
+ {
+  "id": "qa-03",
+  "category": "Quantitative Aptitude",
+  "topic": "Simple Interest",
+  "difficulty": "Easy",
+  "question": "Find the simple interest on ₹5,000 at 8% per annum for 3 years (in ₹).",
+  "options": [
+   "1000",
+   "1200",
+   "1400",
+   "1600"
+  ],
+  "answer": 1,
+  "explanation": "SI = P × R × T / 100 = 5000 × 8 × 3 / 100 = 1200.",
+  "shortcut": "SI = PRT/100.",
+  "calc": "Fraction(5000*8*3,100)",
+  "similar": [
+   "SI on ₹12,000 at 5% for 2 years"
+  ]
+ },
+ {
+  "id": "qa-04",
+  "category": "Quantitative Aptitude",
+  "topic": "Compound Interest",
+  "difficulty": "Medium",
+  "question": "What is the compound interest on ₹10,000 at 10% per annum for 2 years (interest compounded yearly), in ₹?",
+  "options": [
+   "2000",
+   "2100",
+   "2200",
+   "2310"
+  ],
+  "answer": 1,
+  "explanation": "Amount = 10000 × (1.1)² = 12100. CI = 12100 − 10000 = 2100.",
+  "shortcut": "For 2 years at r%: effective rate = r + r + r²/100 = 10 + 10 + 1 = 21%.",
+  "calc": "10000*(Fraction(11,10)**2-1)",
+  "similar": [
+   "CI for 3 years at 10%"
+  ]
+ },
+ {
+  "id": "qa-05",
+  "category": "Quantitative Aptitude",
+  "topic": "Time and Work",
+  "difficulty": "Medium",
+  "question": "A can finish a job in 10 days and B in 15 days. Working together, in how many days will they finish it?",
+  "options": [
+   "5",
+   "6",
+   "7",
+   "8"
+  ],
+  "answer": 1,
+  "explanation": "A's one-day work = 1/10, B's = 1/15. Together = 1/10 + 1/15 = 5/30 = 1/6. So 6 days.",
+  "shortcut": "Together = (a × b)/(a + b) = 150/25 = 6.",
+  "calc": "1/(Fraction(1,10)+Fraction(1,15))",
+  "similar": [
+   "A and B finish in 12 and 4 days; how long does B take?"
+  ]
+ },
+ {
+  "id": "qa-06",
+  "category": "Quantitative Aptitude",
+  "topic": "Speed, Time and Distance",
+  "difficulty": "Medium",
+  "question": "A 120 m long train crosses a pole in 6 seconds. What is its speed in km/h?",
+  "options": [
+   "60",
+   "72",
+   "80",
+   "90"
+  ],
+  "answer": 1,
+  "explanation": "Speed = 120/6 = 20 m/s. To convert m/s to km/h multiply by 18/5: 20 × 18/5 = 72 km/h.",
+  "shortcut": "m/s → km/h: multiply by 3.6.",
+  "calc": "Fraction(120,6)*Fraction(18,5)",
+  "similar": [
+   "Time to cross a 200 m platform"
+  ]
+ },
+ {
+  "id": "qa-07",
+  "category": "Quantitative Aptitude",
+  "topic": "Averages",
+  "difficulty": "Easy",
+  "question": "The average of 5 numbers is 24. If one number, 30, is removed, what is the average of the remaining four?",
+  "options": [
+   "21",
+   "22.5",
+   "23",
+   "24"
+  ],
+  "answer": 1,
+  "explanation": "Total = 5 × 24 = 120. Remaining total = 120 − 30 = 90. Average = 90/4 = 22.5.",
+  "shortcut": "Work with totals, not averages.",
+  "calc": "Fraction(5*24-30,4)",
+  "similar": [
+   "Average age when a new person joins"
+  ]
+ },
+ {
+  "id": "qa-08",
+  "category": "Quantitative Aptitude",
+  "topic": "Ratio and Proportion",
+  "difficulty": "Easy",
+  "question": "Two numbers are in the ratio 3:5 and their sum is 160. What is the larger number?",
+  "options": [
+   "60",
+   "90",
+   "100",
+   "110"
+  ],
+  "answer": 2,
+  "explanation": "Total parts = 3 + 5 = 8. One part = 160/8 = 20. Larger = 5 × 20 = 100.",
+  "shortcut": "Larger = sum × 5/8.",
+  "calc": "Fraction(160,8)*5",
+  "similar": [
+   "Divide ₹1,200 in the ratio 2:3:7"
+  ]
+ },
+ {
+  "id": "qa-09",
+  "category": "Quantitative Aptitude",
+  "topic": "Ages",
+  "difficulty": "Medium",
+  "question": "A father is 3 times as old as his son. After 12 years he will be twice as old as his son. What is the son's present age (years)?",
+  "options": [
+   "10",
+   "12",
+   "14",
+   "16"
+  ],
+  "answer": 1,
+  "explanation": "Let son = x, father = 3x. After 12 years: 3x + 12 = 2(x + 12) → 3x + 12 = 2x + 24 → x = 12.",
+  "shortcut": "Form one equation; the age difference stays constant.",
+  "calc": "Fraction(24-12,3-2)",
+  "similar": [
+   "Ratio of ages 5 years ago"
+  ]
+ },
+ {
+  "id": "qa-10",
+  "category": "Quantitative Aptitude",
+  "topic": "Permutations",
+  "difficulty": "Medium",
+  "question": "In how many ways can 5 different people stand in a row?",
+  "options": [
+   "24",
+   "60",
+   "120",
+   "720"
+  ],
+  "answer": 2,
+  "explanation": "The number of arrangements of n distinct people is n! = 5 × 4 × 3 × 2 × 1 = 120.",
+  "shortcut": "n distinct objects in a line = n!.",
+  "calc": "Fraction(math.factorial(5))",
+  "similar": [
+   "Arrangements of the letters in 'LEVEL'"
+  ]
+ },
+ {
+  "id": "qa-11",
+  "category": "Quantitative Aptitude",
+  "topic": "Probability",
+  "difficulty": "Medium",
+  "question": "Two fair dice are rolled. What is the probability that the sum is 7?",
+  "options": [
+   "1/12",
+   "1/6",
+   "1/9",
+   "5/36"
+  ],
+  "answer": 1,
+  "explanation": "Total outcomes = 36. Sum 7: (1,6),(2,5),(3,4),(4,3),(5,2),(6,1) = 6 outcomes. 6/36 = 1/6.",
+  "shortcut": "Sum 7 is the most likely sum of two dice.",
+  "calc": "Fraction(6,36)",
+  "similar": [
+   "Probability of sum 9"
+  ]
+ },
+ {
+  "id": "qa-12",
+  "category": "Quantitative Aptitude",
+  "topic": "Pipes and Cisterns",
+  "difficulty": "Hard",
+  "question": "Pipe A fills a tank in 12 hours and pipe B empties it in 18 hours. If both are open, how long will it take to fill the empty tank?",
+  "options": [
+   "30",
+   "36",
+   "42",
+   "48"
+  ],
+  "answer": 1,
+  "explanation": "Net work per hour = 1/12 − 1/18 = (3 − 2)/36 = 1/36. So 36 hours.",
+  "shortcut": "Filling adds, emptying subtracts.",
+  "calc": "1/(Fraction(1,12)-Fraction(1,18))",
+  "similar": [
+   "Both pipes fill; time taken"
+  ]
+ },
+ {
+  "id": "lr-01",
+  "category": "Logical Reasoning",
+  "topic": "Number Series",
+  "difficulty": "Easy",
+  "question": "Find the next number: 2, 6, 12, 20, 30, ?",
+  "options": [
+   "40",
+   "42",
+   "44",
+   "36"
+  ],
+  "answer": 1,
+  "explanation": "The differences are 4, 6, 8, 10, so the next difference is 12. 30 + 12 = 42. (Each term is n × (n+1).)",
+  "shortcut": "Check differences first.",
+  "calc": "Fraction(6*7)",
+  "similar": [
+   "4, 9, 16, 25, ?"
+  ]
+ },
+ {
+  "id": "lr-02",
+  "category": "Logical Reasoning",
+  "topic": "Number Series",
+  "difficulty": "Easy",
+  "question": "Find the next number: 3, 6, 12, 24, ?",
+  "options": [
+   "36",
+   "42",
+   "48",
+   "30"
+  ],
+  "answer": 2,
+  "explanation": "Each term is double the previous one. 24 × 2 = 48.",
+  "shortcut": "Check ratios if differences grow fast.",
+  "calc": "Fraction(24*2)",
+  "similar": [
+   "1, 4, 9, 16, ?"
+  ]
+ },
+ {
+  "id": "lr-03",
+  "category": "Logical Reasoning",
+  "topic": "Coding-Decoding",
+  "difficulty": "Easy",
+  "question": "If A=1, B=2, C=3 and so on, what is the sum of the letter values in the word 'BAD'?",
+  "options": [
+   "6",
+   "7",
+   "8",
+   "9"
+  ],
+  "answer": 1,
+  "explanation": "B = 2, A = 1, D = 4. Sum = 2 + 1 + 4 = 7.",
+  "shortcut": null,
+  "calc": "Fraction(2+1+4)",
+  "similar": [
+   "Value of 'FACE'"
+  ]
+ },
+ {
+  "id": "lr-04",
+  "category": "Logical Reasoning",
+  "topic": "Blood Relations",
+  "difficulty": "Medium",
+  "question": "Pointing to a man, Riya says, 'He is the son of my mother's only brother.' How is the man related to Riya?",
+  "options": [
+   "Brother",
+   "Maternal cousin",
+   "Uncle",
+   "Nephew"
+  ],
+  "answer": 1,
+  "explanation": "Riya's mother's only brother is Riya's maternal uncle. His son is therefore Riya's maternal cousin.",
+  "shortcut": "Break the sentence from the end: mother → her brother → his son.",
+  "calc": null,
+  "similar": [
+   "Pointing to a lady..."
+  ]
+ },
+ {
+  "id": "lr-05",
+  "category": "Logical Reasoning",
+  "topic": "Direction Sense",
+  "difficulty": "Easy",
+  "question": "Arun walks 5 km north, then 3 km east, then 5 km south. How far is he from the starting point?",
+  "options": [
+   "3 km",
+   "5 km",
+   "8 km",
+   "13 km"
+  ],
+  "answer": 0,
+  "explanation": "The 5 km north and 5 km south cancel out. Only the 3 km east remains, so he is 3 km from the start.",
+  "shortcut": "Cancel opposite movements.",
+  "calc": "Fraction(3)",
+  "similar": [
+   "Add a west turn"
+  ]
+ },
+ {
+  "id": "lr-06",
+  "category": "Logical Reasoning",
+  "topic": "Syllogism",
+  "difficulty": "Medium",
+  "question": "Statements: All cats are animals. Some animals are black. Conclusion: Some cats are black. Does the conclusion follow?",
+  "options": [
+   "Definitely follows",
+   "Definitely does not follow",
+   "Cannot be determined from the statements",
+   "Only if all animals are cats"
+  ],
+  "answer": 2,
+  "explanation": "The black animals might or might not include cats. The statements neither prove nor rule out black cats, so it cannot be determined.",
+  "shortcut": "'Some' statements rarely let you conclude about a subset.",
+  "calc": null,
+  "similar": [
+   "All A are B; All B are C"
+  ]
+ },
+ {
+  "id": "lr-07",
+  "category": "Logical Reasoning",
+  "topic": "Clocks",
+  "difficulty": "Medium",
+  "question": "What is the angle between the hour hand and the minute hand at exactly 3:00?",
+  "options": [
+   "60°",
+   "90°",
+   "120°",
+   "180°"
+  ],
+  "answer": 1,
+  "explanation": "The clock is divided into 12 hours, so each hour mark is 30° apart. At 3:00 the hands are 3 marks apart: 3 × 30° = 90°.",
+  "shortcut": "Each hour mark = 30°.",
+  "calc": "Fraction(3*30)",
+  "similar": [
+   "Angle at 4:00"
+  ]
+ },
+ {
+  "id": "lr-08",
+  "category": "Logical Reasoning",
+  "topic": "Odd One Out",
+  "difficulty": "Easy",
+  "question": "Find the odd one out: 2, 3, 5, 9, 11",
+  "options": [
+   "3",
+   "5",
+   "9",
+   "11"
+  ],
+  "answer": 2,
+  "explanation": "2, 3, 5 and 11 are prime numbers. 9 = 3 × 3 is not prime, so 9 is the odd one out.",
+  "shortcut": null,
+  "calc": "Fraction([n for n in (2,3,5,9,11) if any(n % d == 0 for d in range(2, n))][0])",
+  "similar": [
+   "Odd one out among squares"
+  ]
+ },
+ {
+  "id": "di-01",
+  "category": "Data Interpretation",
+  "topic": "Tables",
+  "difficulty": "Easy",
+  "question": "Monthly sales (units): Jan = 120, Feb = 150, Mar = 180, Apr = 90. What is the percentage increase in sales from January to March?",
+  "options": [
+   "30%",
+   "40%",
+   "50%",
+   "60%"
+  ],
+  "answer": 2,
+  "explanation": "Increase = 180 − 120 = 60. Percentage increase = 60/120 × 100 = 50%.",
+  "shortcut": "Percentage change = change ÷ original × 100.",
+  "calc": "Fraction(180-120,120)*100",
+  "similar": [
+   "Percentage decrease from March to April"
+  ]
+ },
+ {
+  "id": "di-02",
+  "category": "Data Interpretation",
+  "topic": "Tables",
+  "difficulty": "Easy",
+  "question": "Monthly sales (units): Jan = 120, Feb = 150, Mar = 180, Apr = 90. What is the average monthly sales over the four months?",
+  "options": [
+   "125",
+   "130",
+   "135",
+   "140"
+  ],
+  "answer": 2,
+  "explanation": "Total = 120 + 150 + 180 + 90 = 540. Average = 540/4 = 135.",
+  "shortcut": null,
+  "calc": "Fraction(120+150+180+90,4)",
+  "similar": [
+   "Which month is closest to the average?"
+  ]
+ },
+ {
+  "id": "di-03",
+  "category": "Data Interpretation",
+  "topic": "Pie Charts",
+  "difficulty": "Easy",
+  "question": "A company's budget of ₹5,00,000 is split as: salaries 40%, marketing 25%, rent 15%, others 20%. How much (in ₹) is allocated to marketing?",
+  "options": [
+   "1,00,000",
+   "1,25,000",
+   "1,50,000",
+   "2,00,000"
+  ],
+  "answer": 1,
+  "explanation": "25% of 5,00,000 = 5,00,000/4 = 1,25,000.",
+  "shortcut": "25% = one-quarter.",
+  "calc": "Fraction(500000,4)",
+  "similar": [
+   "Difference between salaries and rent"
+  ]
+ },
+ {
+  "id": "di-04",
+  "category": "Data Interpretation",
+  "topic": "Tables",
+  "difficulty": "Medium",
+  "question": "In an exam Anil scored 360 marks out of 450. What was his percentage?",
+  "options": [
+   "75%",
+   "78%",
+   "80%",
+   "85%"
+  ],
+  "answer": 2,
+  "explanation": "Percentage = 360/450 × 100 = 80%.",
+  "shortcut": null,
+  "calc": "Fraction(360,450)*100",
+  "similar": [
+   "Marks needed for 90%"
+  ]
+ },
+ {
+  "id": "va-01",
+  "category": "Verbal Ability",
+  "topic": "Synonyms",
+  "difficulty": "Easy",
+  "question": "Choose the word closest in meaning to 'ABUNDANT'.",
+  "options": [
+   "Scarce",
+   "Plentiful",
+   "Tiny",
+   "Rare"
+  ],
+  "answer": 1,
+  "explanation": "'Abundant' means existing in large quantities, the same as 'plentiful'.",
+  "shortcut": null,
+  "calc": null,
+  "similar": []
+ },
+ {
+  "id": "va-02",
+  "category": "Verbal Ability",
+  "topic": "Antonyms",
+  "difficulty": "Easy",
+  "question": "Choose the word opposite in meaning to 'ANCIENT'.",
+  "options": [
+   "Old",
+   "Historic",
+   "Modern",
+   "Fragile"
+  ],
+  "answer": 2,
+  "explanation": "'Ancient' means very old; its opposite is 'modern'.",
+  "shortcut": null,
+  "calc": null,
+  "similar": []
+ },
+ {
+  "id": "va-03",
+  "category": "Verbal Ability",
+  "topic": "Grammar",
+  "difficulty": "Easy",
+  "question": "Fill in the blank: She ___ to the market yesterday.",
+  "options": [
+   "go",
+   "goes",
+   "went",
+   "going"
+  ],
+  "answer": 2,
+  "explanation": "'Yesterday' signals the past tense, so 'went' is correct.",
+  "shortcut": null,
+  "calc": null,
+  "similar": []
+ },
+ {
+  "id": "va-04",
+  "category": "Verbal Ability",
+  "topic": "Grammar",
+  "difficulty": "Medium",
+  "question": "Choose the correct sentence.",
+  "options": [
+   "Neither of the boys were present.",
+   "Neither of the boys was present.",
+   "Neither of the boys are present.",
+   "Neither of the boys be present."
+  ],
+  "answer": 1,
+  "explanation": "'Neither' takes a singular verb in standard grammar, so 'was' is correct.",
+  "shortcut": null,
+  "calc": null,
+  "similar": []
+ },
+ {
+  "id": "va-05",
+  "category": "Verbal Ability",
+  "topic": "One-Word Substitution",
+  "difficulty": "Easy",
+  "question": "One word for: 'a person who can speak two languages'.",
+  "options": [
+   "Bilingual",
+   "Polyglot",
+   "Linguist",
+   "Orator"
+  ],
+  "answer": 0,
+  "explanation": "'Bilingual' means able to speak two languages. A 'polyglot' knows many.",
+  "shortcut": null,
+  "calc": null,
+  "similar": []
+ },
+ {
+  "id": "va-06",
+  "category": "Verbal Ability",
+  "topic": "Spelling",
+  "difficulty": "Medium",
+  "question": "Choose the correctly spelled word.",
+  "options": [
+   "Acommodate",
+   "Accomodate",
+   "Accommodate",
+   "Acomodate"
+  ],
+  "answer": 2,
+  "explanation": "The correct spelling is 'accommodate', with double c and double m.",
+  "shortcut": null,
+  "calc": null,
+  "similar": []
+ },
+ {
+  "id": "va-07",
+  "category": "Verbal Ability",
+  "topic": "Idioms",
+  "difficulty": "Medium",
+  "question": "What does the idiom 'to break the ice' mean?",
+  "options": [
+   "To damage something",
+   "To start a conversation in an awkward situation",
+   "To feel very cold",
+   "To end a friendship"
+  ],
+  "answer": 1,
+  "explanation": "'Break the ice' means to ease tension and start a conversation among people who have just met.",
+  "shortcut": null,
+  "calc": null,
+  "similar": []
+ },
+ {
+  "id": "va-08",
+  "category": "Verbal Ability",
+  "topic": "Articles",
+  "difficulty": "Easy",
+  "question": "Fill in the blank: He is ___ honest man.",
+  "options": [
+   "a",
+   "an",
+   "the",
+   "no article"
+  ],
+  "answer": 1,
+  "explanation": "'Honest' begins with a vowel sound (the 'h' is silent), so we use 'an'.",
+  "shortcut": null,
+  "calc": null,
+  "similar": []
+ },
+ {
+  "id": "qa-13",
+  "category": "Quantitative Aptitude",
+  "topic": "Number Systems",
+  "difficulty": "Easy",
+  "question": "What is the HCF (greatest common divisor) of 12 and 18?",
+  "options": [
+   "2",
+   "3",
+   "6",
+   "9"
+  ],
+  "answer": 2,
+  "explanation": "Factors of 12: 1, 2, 3, 4, 6, 12. Factors of 18: 1, 2, 3, 6, 9, 18. The largest common factor is 6.",
+  "shortcut": "HCF = product of the lowest powers of common prime factors: 12 = 2²·3, 18 = 2·3² → 2·3 = 6.",
+  "calc": "Fraction(math.gcd(12,18))",
+  "similar": [
+   "HCF of 24 and 36"
+  ]
+ },
+ {
+  "id": "qa-14",
+  "category": "Quantitative Aptitude",
+  "topic": "Number Systems",
+  "difficulty": "Medium",
+  "question": "What is the LCM of 4, 6 and 8?",
+  "options": [
+   "12",
+   "24",
+   "32",
+   "48"
+  ],
+  "answer": 1,
+  "explanation": "4 = 2², 6 = 2·3, 8 = 2³. Take the highest power of each prime: 2³ × 3 = 24.",
+  "shortcut": "LCM = highest power of every prime that appears.",
+  "calc": "Fraction(math.lcm(4,6,8))",
+  "similar": [
+   "LCM of 6, 9 and 15"
+  ]
+ },
+ {
+  "id": "qa-15",
+  "category": "Quantitative Aptitude",
+  "topic": "Number Systems",
+  "difficulty": "Medium",
+  "question": "What is the remainder when 2^10 is divided by 7?",
+  "options": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "answer": 1,
+  "explanation": "2^3 = 8 leaves remainder 1 when divided by 7. So 2^9 = (2^3)^3 leaves 1, and 2^10 = 2^9 × 2 leaves 2.",
+  "shortcut": "Find the cycle of remainders: 2, 4, 1, then repeat.",
+  "calc": "Fraction(pow(2,10,7))",
+  "similar": [
+   "Remainder of 3^20 divided by 5"
+  ]
+ },
+ {
+  "id": "qa-16",
+  "category": "Quantitative Aptitude",
+  "topic": "Number Systems",
+  "difficulty": "Easy",
+  "question": "What is the sum of the first 20 natural numbers?",
+  "options": [
+   "190",
+   "200",
+   "210",
+   "220"
+  ],
+  "answer": 2,
+  "explanation": "Sum of the first n natural numbers = n(n+1)/2 = 20 × 21 / 2 = 210.",
+  "shortcut": "n(n+1)/2.",
+  "calc": "Fraction(20*21,2)",
+  "similar": [
+   "Sum of the first 50 odd numbers"
+  ]
+ },
+ {
+  "id": "qa-17",
+  "category": "Quantitative Aptitude",
+  "topic": "Combinations",
+  "difficulty": "Medium",
+  "question": "In how many ways can 3 students be chosen from a group of 6 (order does not matter)?",
+  "options": [
+   "15",
+   "18",
+   "20",
+   "120"
+  ],
+  "answer": 2,
+  "explanation": "Combinations = 6C3 = 6! / (3! × 3!) = (6 × 5 × 4) / (3 × 2 × 1) = 20.",
+  "shortcut": "nCr = n(n-1)…/r!.",
+  "calc": "Fraction(math.comb(6,3))",
+  "similar": [
+   "Choose a committee of 2 men and 2 women"
+  ]
+ },
+ {
+  "id": "qa-18",
+  "category": "Quantitative Aptitude",
+  "topic": "Probability",
+  "difficulty": "Easy",
+  "question": "A bag has 3 red and 5 blue balls. One ball is drawn at random. What is the probability that it is red?",
+  "options": [
+   "3/5",
+   "3/8",
+   "5/8",
+   "1/3"
+  ],
+  "answer": 1,
+  "explanation": "Favourable outcomes = 3 red balls. Total outcomes = 3 + 5 = 8. Probability = 3/8.",
+  "shortcut": "Probability = favourable ÷ total.",
+  "calc": "Fraction(3,8)",
+  "similar": [
+   "Probability of drawing a blue ball"
+  ]
+ },
+ {
+  "id": "qa-19",
+  "category": "Quantitative Aptitude",
+  "topic": "Time and Work",
+  "difficulty": "Medium",
+  "question": "Worker A can do a job in 20 days and B in 30 days. A works alone for 5 days, then B joins. In how many more days will the remaining work be completed together?",
+  "options": [
+   "9",
+   "10",
+   "11",
+   "12"
+  ],
+  "answer": 0,
+  "explanation": "A does 5/20 = 1/4 of the job in 5 days. Remaining = 3/4. Together they do 1/20 + 1/30 = 1/12 per day. 3/4 ÷ 1/12 = 9 days.",
+  "shortcut": "Compute remaining work, then divide by the combined rate.",
+  "calc": "Fraction(3,4)/(Fraction(1,20)+Fraction(1,30))",
+  "similar": [
+   "Work with three people"
+  ]
+ }
+]

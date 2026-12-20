@@ -1,0 +1,18 @@
+# Render blueprint (optional). Review the plan/prices on render.com before creating: free tiers have limits and may sleep.
+services:
+  - type: web
+    name: my-job-pilot-api
+    runtime: docker
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - { key: APP_ENV, value: production }
+      - { key: AUTH_MODE, value: firebase }
+      - { key: AUTO_CREATE_TABLES, value: "false" }
+      - { key: FRONTEND_ORIGINS, sync: false }       # your Vercel URL
+      - { key: DATABASE_URL, sync: false }           # PostgreSQL URL (persistent)
+      - { key: GEMINI_API_KEY, sync: false }
+      - { key: FIREBASE_CREDENTIALS_FILE, sync: false }
+      - { key: ADZUNA_APP_ID, sync: false }
+      - { key: ADZUNA_APP_KEY, sync: false }
