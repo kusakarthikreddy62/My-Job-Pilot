@@ -1,11 +1,16 @@
 
 """Authentication. Firebase ID tokens are verified on the backend; 'dev' mode exists for local work only."""
 
+import logging
+from threading import Lock
+
 from fastapi import Header, HTTPException, status
 
 from app.core.config import get_settings
 
+log = logging.getLogger(__name__)
 _firebase_ready = False
+_firebase_init_lock = Lock()
 
 
 def _init_firebase() -> None:
@@ -15,19 +20,23 @@ def _init_firebase() -> None:
     if _firebase_ready:
         return
 
-    import firebase_admin
-    from firebase_admin import credentials
+    with _firebase_init_lock:
+        if _firebase_ready:
+            return
 
-    settings = get_settings()
+        import firebase_admin
+        from firebase_admin import credentials
 
-    credential = (
-        credentials.Certificate(settings.firebase_credentials_file)
-        if settings.firebase_credentials_file
-        else None
-    )
+        settings = get_settings()
 
-    firebase_admin.initialize_app(credential)
-    _firebase_ready = True
+        credential = (
+            credentials.Certificate(settings.firebase_credentials_file)
+            if settings.firebase_credentials_file
+            else None
+        )
+
+        firebase_admin.initialize_app(credential)
+        _firebase_ready = True
 
 
 def get_current_uid(
@@ -66,7 +75,14 @@ def get_current_uid(
 
     try:
         _init_firebase()
+    except Exception as exc:  # noqa: BLE001 - preserve fail-closed auth behavior.
+        log.error("Firebase Admin initialization failed (%s)", type(exc).__name__)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid sign-in token.",
+        ) from None
 
+    try:
         from firebase_admin import auth
 
         decoded_token = auth.verify_id_token(token)
@@ -77,7 +93,8 @@ def get_current_uid(
 
         return uid
 
-    except Exception:  # noqa: BLE001 - fail closed on any Firebase verification failure
+    except Exception as exc:  # noqa: BLE001 - fail closed on any Firebase verification failure.
+        log.warning("Firebase ID token verification failed (%s)", type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid sign-in token.",

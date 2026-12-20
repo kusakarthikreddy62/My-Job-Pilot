@@ -1,6 +1,9 @@
 """Authentication, consent, status and pagination tests. Need the installed requirements (`pytest`). Not run in the authoring sandbox."""
 import asyncio
 import io
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from fastapi import HTTPException
@@ -25,7 +28,7 @@ def test_firebase_missing_header_is_401(monkeypatch):
     assert e.value.status_code == 401
 
 
-def test_firebase_invalid_or_expired_token_is_401(monkeypatch):
+def test_firebase_invalid_or_expired_token_is_401(monkeypatch, caplog):
     from app.core import security
     monkeypatch.setattr(security, "get_settings", lambda: _S())
     monkeypatch.setattr(security, "_init_firebase", lambda: None)
@@ -37,6 +40,8 @@ def test_firebase_invalid_or_expired_token_is_401(monkeypatch):
     with pytest.raises(HTTPException) as e:
         security.get_current_uid(authorization="Bearer abc", x_dev_user=None)
     assert e.value.status_code == 401 and "expired" not in e.value.detail  # no internal details leaked
+    assert "Firebase ID token verification failed (ValueError)" in caplog.text
+    assert "abc" not in caplog.text
 
 
 def test_firebase_valid_token_uses_verified_uid_not_header(monkeypatch):
@@ -47,7 +52,7 @@ def test_firebase_valid_token_uses_verified_uid_not_header(monkeypatch):
     assert security.get_current_uid(authorization="Bearer good", x_dev_user="attacker") == "real-uid"
 
 
-def test_firebase_init_failure_denies_access(monkeypatch):
+def test_firebase_init_failure_denies_access(monkeypatch, caplog):
     from app.core import security
     monkeypatch.setattr(security, "get_settings", lambda: _S())
 
@@ -58,6 +63,151 @@ def test_firebase_init_failure_denies_access(monkeypatch):
     with pytest.raises(HTTPException) as e:
         security.get_current_uid(authorization="Bearer good", x_dev_user=None)
     assert e.value.status_code == 401
+    assert "Firebase Admin initialization failed (RuntimeError)" in caplog.text
+    assert "no credentials" not in caplog.text
+
+
+def test_firebase_initialization_is_thread_safe(monkeypatch):
+    import firebase_admin
+
+    from app.core import security
+
+    monkeypatch.setattr(security, "get_settings", lambda: _S())
+    monkeypatch.setattr(security, "_firebase_ready", False)
+    start = threading.Barrier(8)
+    entered_initialization = threading.Event()
+    allow_initialization_to_finish = threading.Event()
+    calls = 0
+    calls_lock = threading.Lock()
+
+    def initialize_app(_credential):
+        nonlocal calls
+        with calls_lock:
+            calls += 1
+        entered_initialization.set()
+        if not allow_initialization_to_finish.wait(timeout=5):
+            raise TimeoutError("test initialization timed out")
+
+    monkeypatch.setattr(firebase_admin, "initialize_app", initialize_app)
+
+    def initialize():
+        start.wait(timeout=5)
+        security._init_firebase()
+
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        futures = [executor.submit(initialize) for _ in range(8)]
+        assert entered_initialization.wait(timeout=5)
+        time.sleep(0.05)
+        allow_initialization_to_finish.set()
+        for future in futures:
+            future.result(timeout=5)
+
+    assert calls == 1
+    assert security._firebase_ready is True
+
+
+def test_firebase_initialization_failure_can_be_retried(monkeypatch):
+    import firebase_admin
+
+    from app.core import security
+
+    monkeypatch.setattr(security, "get_settings", lambda: _S())
+    monkeypatch.setattr(security, "_firebase_ready", False)
+
+    def fail_initialization(_credential):
+        raise RuntimeError("temporary initialization failure")
+
+    monkeypatch.setattr(firebase_admin, "initialize_app", fail_initialization)
+
+    with pytest.raises(RuntimeError, match="temporary initialization failure"):
+        security._init_firebase()
+
+    assert security._firebase_ready is False
+
+    successful_calls = 0
+
+    def initialize_successfully(_credential):
+        nonlocal successful_calls
+        successful_calls += 1
+
+    monkeypatch.setattr(firebase_admin, "initialize_app", initialize_successfully)
+    security._init_firebase()
+
+    assert successful_calls == 1
+    assert security._firebase_ready is True
+
+
+def test_concurrent_preferences_and_saved_jobs_use_same_firebase_identity(client, monkeypatch):
+    import firebase_admin
+
+    from app.core import security
+
+    monkeypatch.setattr(security, "get_settings", lambda: _S())
+    monkeypatch.setattr(security, "_firebase_ready", False)
+    initialization_started = threading.Event()
+    allow_initialization_to_finish = threading.Event()
+    calls = 0
+    calls_lock = threading.Lock()
+
+    def initialize_app(_credential):
+        nonlocal calls
+        with calls_lock:
+            calls += 1
+        initialization_started.set()
+        if not allow_initialization_to_finish.wait(timeout=5):
+            raise TimeoutError("test initialization timed out")
+
+    verified_tokens = []
+
+    def verify_id_token(token):
+        verified_tokens.append(token)
+        return {"uid": "shared-user"}
+
+    class ObservedLock:
+        def __init__(self):
+            self._lock = threading.Lock()
+            self._attempts = 0
+            self._attempts_lock = threading.Lock()
+            self.second_acquire_attempted = threading.Event()
+
+        def __enter__(self):
+            with self._attempts_lock:
+                self._attempts += 1
+                if self._attempts == 2:
+                    self.second_acquire_attempted.set()
+            if not self._lock.acquire(timeout=5):
+                raise TimeoutError("test lock acquisition timed out")
+            return self
+
+        def __exit__(self, _exc_type, _exc_value, _traceback):
+            self._lock.release()
+
+    observed_lock = ObservedLock()
+    monkeypatch.setattr(security, "_firebase_init_lock", observed_lock)
+    monkeypatch.setattr(firebase_admin, "initialize_app", initialize_app)
+    monkeypatch.setattr("firebase_admin.auth.verify_id_token", verify_id_token)
+    start = threading.Barrier(2)
+    headers = {"Authorization": "Bearer shared-test-token"}
+
+    def get(path):
+        start.wait(timeout=5)
+        return client.get(path, headers=headers)
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        preferences = executor.submit(get, "/api/me/preferences")
+        saved_jobs = executor.submit(get, "/api/jobs/saved")
+        try:
+            assert initialization_started.wait(timeout=5)
+            assert observed_lock.second_acquire_attempted.wait(timeout=5)
+        finally:
+            allow_initialization_to_finish.set()
+        preference_response = preferences.result(timeout=10)
+        saved_jobs_response = saved_jobs.result(timeout=10)
+
+    assert preference_response.status_code == 200
+    assert saved_jobs_response.status_code == 200
+    assert calls == 1
+    assert verified_tokens == ["shared-test-token", "shared-test-token"]
 
 
 def test_dev_auth_refused_in_production(monkeypatch):
