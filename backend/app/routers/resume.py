@@ -1,4 +1,6 @@
+import asyncio
 import logging
+import threading
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile
 from sqlalchemy import delete
@@ -15,6 +17,7 @@ from app.services.resume_parser import ResumeError, extract_text, validate_uploa
 
 router = APIRouter(prefix="/api/resume", tags=["resume"])
 log = logging.getLogger("jobpilot.resume")
+_RESUME_PROCESSING_SLOTS = threading.BoundedSemaphore(2)
 
 SYSTEM = """You improve resumes for a specific job. STRICT RULES:
 - Use ONLY facts present in the RESUME or in USER_EXTRA_INFO. Never invent skills, employers, internships, projects, certifications, numbers, achievements or degrees.
@@ -24,27 +27,46 @@ SYSTEM = """You improve resumes for a specific job. STRICT RULES:
 Return JSON only: {"suggestions":[{"existing":"...","suggested":"...","why":"...","requirement":"..."}]} with at most 6 items."""
 
 
-@router.post("/analyze")
-async def analyze(file: UploadFile = File(...), job_description: str = Form(""), job_title: str = Form(""),
-                  extra_info: str = Form(""), use_ai: bool = Form(False), ai_consent: bool = Form(False),
-                  uid: str = Depends(rate_limit("resume", 6)), db: Session = Depends(get_db)):
-    s = get_settings()
-    if len(job_description.strip()) < 30:
-        raise HTTPException(422, "Please select a job or paste a job description (at least a few sentences).")
-    if use_ai and not ai_consent:
-        raise HTTPException(422, "To get AI suggestions you must agree to send your resume text to the AI provider (Google Gemini). "
-                                 "Untick AI suggestions to analyze without sending anything out.")
-    data = await file.read(s.max_resume_mb * 1024 * 1024 + 1)  # never read more than the limit + 1 byte
-    try:
-        kind = validate_upload(file.filename or "", data, s.max_resume_mb)
-        text = extract_text(kind, data)
-    except ResumeError as e:
-        raise HTTPException(422, str(e)) from None
-    finally:
-        del data  # processed in memory only; no temp files are created
-
+def _process_resume(kind: str, data: bytes, job_description: str) -> tuple[str, dict, dict, list[str]]:
+    text = extract_text(kind, data)
     result = matcher.compare(text, job_description)
     sections = matcher.extract_sections(text)
+    return text, result, sections, matcher.missing_information(sections)
+
+
+async def _analyze_with_slot(file: UploadFile, job_description: str, job_title: str, extra_info: str,
+                             use_ai: bool, ai_consent: bool, uid: str, db: Session,
+                             slot: threading.BoundedSemaphore) -> dict:
+    data = b""
+    worker_owns_slot = False
+    try:
+        try:
+            s = get_settings()
+            data = await file.read(s.max_resume_mb * 1024 * 1024 + 1)  # never read more than the limit + 1 byte
+            kind = validate_upload(file.filename or "", data, s.max_resume_mb)
+            worker = asyncio.create_task(asyncio.to_thread(_process_resume, kind, data, job_description))
+            try:
+                text, result, sections, missing_information = await asyncio.shield(worker)
+            except asyncio.CancelledError:
+                worker.add_done_callback(lambda _: slot.release())
+                worker_owns_slot = True
+                raise
+        except ResumeError as e:
+            raise HTTPException(422, str(e)) from None
+        data = b""
+        return await _finish_analysis(
+            text, result, sections, missing_information, job_description, job_title, extra_info,
+            use_ai, ai_consent, uid, db,
+        )
+    finally:
+        data = b""
+        if not worker_owns_slot:
+            slot.release()
+
+
+async def _finish_analysis(text: str, result: dict, sections: dict, missing_information: list[str],
+                           job_description: str, job_title: str, extra_info: str, use_ai: bool,
+                           ai_consent: bool, uid: str, db: Session) -> dict:
     suggestions: list[dict] = []
     ai_note = None
     if use_ai:
@@ -71,9 +93,25 @@ async def analyze(file: UploadFile = File(...), job_description: str = Form(""),
 
     db.add(ResumeRun(uid=uid, job_title=job_title[:300] or None, score=result["score"]))
     db.commit()
-    return {**result, "extracted": sections, "missing_information": matcher.missing_information(sections),
+    return {**result, "extracted": sections, "missing_information": missing_information,
             "ai_used": bool(use_ai and ai_consent), "suggestions": suggestions, "ai_note": ai_note, "resume_text": text,
             "stored": "Your resume file and text are not stored. Only the job title and score are saved for your dashboard."}
+
+
+@router.post("/analyze")
+async def analyze(file: UploadFile = File(...), job_description: str = Form(""), job_title: str = Form(""),
+                  extra_info: str = Form(""), use_ai: bool = Form(False), ai_consent: bool = Form(False),
+                  uid: str = Depends(rate_limit("resume", 6)), db: Session = Depends(get_db)):
+    if len(job_description.strip()) < 30:
+        raise HTTPException(422, "Please select a job or paste a job description (at least a few sentences).")
+    if use_ai and not ai_consent:
+        raise HTTPException(422, "To get AI suggestions you must agree to send your resume text to the AI provider (Google Gemini). "
+                                 "Untick AI suggestions to analyze without sending anything out.")
+    slot = _RESUME_PROCESSING_SLOTS
+    if not slot.acquire(blocking=False):
+        raise HTTPException(503, "Resume analysis is busy. Please try again shortly.")
+    return await _analyze_with_slot(file, job_description, job_title, extra_info,
+                                    use_ai, ai_consent, uid, db, slot)
 
 
 @router.post("/export-docx")

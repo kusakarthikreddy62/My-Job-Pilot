@@ -3,9 +3,11 @@ import logging
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import get_settings
-from app.db.session import init_db
+from app.db.session import engine, init_db
 from app.routers import ai, interview, jobs, me, practice, resume, tracker
 
 logging.basicConfig(level=logging.INFO)
@@ -46,8 +48,20 @@ async def unhandled(request: Request, exc: Exception):
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "auth_mode": settings.auth_mode, "ai_configured": bool(settings.gemini_api_key),
+    status = "ok"
+    database_available = True
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+    except SQLAlchemyError as exc:
+        log.warning("Database health check failed (%s)", type(exc).__name__)
+        status = "unavailable"
+        database_available = False
+
+    body = {"status": status, "database_available": database_available,
+            "auth_mode": settings.auth_mode, "ai_configured": bool(settings.gemini_api_key),
             "adzuna_configured": bool(settings.adzuna_app_id and settings.adzuna_app_key)}
+    return JSONResponse(status_code=200 if database_available else 503, content=body)
 
 
 for r in (jobs.router, tracker.router, resume.router, practice.router, interview.router, ai.router, me.router):

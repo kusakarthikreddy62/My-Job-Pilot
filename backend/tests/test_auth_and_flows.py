@@ -318,7 +318,10 @@ def test_search_preserves_partial_results_and_other_provider_results(monkeypatch
     assert any(source["source"] == "adzuna" and source["ok"] is False
                and source["count"] == 1 for source in first["sources"])
     assert len(partial_calls) == 2
-    assert "adzuna|python|hyderabad" not in job_sources._cache
+    partial_key = job_sources._provider_cache_key(
+        "adzuna", "python", None, None, None, None, None, None, None, False
+    )
+    assert partial_key not in job_sources._cache
     assert second["total"] == first["total"]
 
 

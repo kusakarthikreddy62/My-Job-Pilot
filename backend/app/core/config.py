@@ -1,6 +1,7 @@
 """Centralised configuration. All secrets come from environment variables / .env, never from code."""
 from functools import lru_cache
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.core.dburl import normalize_db_url
@@ -19,7 +20,7 @@ class Settings(BaseSettings):
     adzuna_app_id: str = ""
     adzuna_app_key: str = ""
     adzuna_country: str = "in"
-    max_resume_mb: int = 5
+    max_resume_mb: int = Field(default=5, gt=0)
     ai_provider: str = "gemini"
     auto_create_tables: bool = True  # set false in production and run `alembic upgrade head`
 

@@ -5,7 +5,7 @@ import { setTokenProvider } from './api.ts'
 /**
  * Sign-in is kept in this one file so it is easy to change.
  *  - VITE_AUTH_MODE=dev      : no real sign-in; a local test user (local development only).
- *  - VITE_AUTH_MODE=firebase : Google sign-in through Firebase; the backend verifies the ID token.
+ *  - VITE_AUTH_MODE=firebase : Google and email/password sign-in through Firebase; the backend verifies the ID token.
  */
 const MODE = (import.meta.env.VITE_AUTH_MODE as string | undefined) ?? 'dev'
 
@@ -19,9 +19,21 @@ interface AuthState {
   loading: boolean
   mode: string
   signIn: () => Promise<void>
+  signInWithEmail: (email: string, password: string) => Promise<void>
+  createAccount: (email: string, password: string) => Promise<void>
+  sendPasswordReset: (email: string) => Promise<void>
   signOut: () => Promise<void>
 }
-const Ctx = createContext<AuthState>({ user: null, loading: true, mode: MODE, signIn: async () => {}, signOut: async () => {} })
+const Ctx = createContext<AuthState>({
+   user: null,
+   loading: true,
+   mode: MODE,
+   signIn: async () => {},
+   signInWithEmail: async () => {},
+   createAccount: async () => {},
+   sendPasswordReset: async () => {},
+   signOut: async () => {},
+})
 
 // Firebase is imported lazily so dev mode needs no Firebase setup at all.
 async function firebaseModules() {
@@ -82,6 +94,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await authMod.signInWithPopup(auth, new authMod.GoogleAuthProvider())
   }, [])
 
+  const signInWithEmail = useCallback(async (email: string, password: string) => {
+    if (MODE === 'dev') {
+      throw new Error('Email/password authentication is unavailable in local development mode.')
+    }
+    const { auth, authMod } = await firebaseModules()
+    await authMod.signInWithEmailAndPassword(auth, email, password)
+  }, [])
+
+  const createAccount = useCallback(async (email: string, password: string) => {
+    if (MODE === 'dev') {
+      throw new Error('Email/password authentication is unavailable in local development mode.')
+    }
+    const { auth, authMod } = await firebaseModules()
+    await authMod.createUserWithEmailAndPassword(auth, email, password)
+  }, [])
+
+  const sendPasswordReset = useCallback(async (email: string) => {
+    if (MODE === 'dev') {
+      throw new Error('Email/password authentication is unavailable in local development mode.')
+    }
+    const { auth, authMod } = await firebaseModules()
+    await authMod.sendPasswordResetEmail(auth, email)
+  }, [])
+
   const signOut = useCallback(async () => {
     if (MODE === 'dev') {
       try {
@@ -96,7 +132,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await authMod.signOut(auth)
   }, [])
 
-  const value = useMemo(() => ({ user, loading, mode: MODE, signIn, signOut }), [user, loading, signIn, signOut])
+  const value = useMemo(() => ({
+    user,
+    loading,
+    mode: MODE,
+    signIn,
+    signInWithEmail,
+    createAccount,
+    sendPasswordReset,
+    signOut,
+  }), [user, loading, signIn, signInWithEmail, createAccount, sendPasswordReset, signOut])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 

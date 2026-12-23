@@ -2,7 +2,7 @@
 
 ## Database
 - **Local:** SQLite (`DATABASE_URL=sqlite:///./jobpilot.db`). Tables are created automatically (`AUTO_CREATE_TABLES=true`).
-- **Production:** PostgreSQL on a host with a **persistent** disk/database (a free web host's local disk is wiped on redeploy). Set `AUTO_CREATE_TABLES=false`; the Docker image runs `alembic upgrade head` on every start.
+- **Production:** PostgreSQL on a host with a **persistent** database. Set `AUTO_CREATE_TABLES=false`; the Docker image runs `alembic upgrade head` before Uvicorn on every start, so migrations also run on Render plans without pre-deploy commands. A migration failure prevents the API from starting; expect health checks to wait for migrations to finish.
 - **Changing the schema:** edit `app/db/models.py`, then `alembic revision --autogenerate -m "describe change"`, review the generated file, commit it. The first migration is `alembic/versions/0001_initial.py` (written by hand; verify with `alembic upgrade head` on an empty PostgreSQL before relying on it).
 - If you already have a local SQLite file from an earlier draft, delete it (`jobpilot.db`) so new columns (`reminder_date`, `last_checked`) exist.
 

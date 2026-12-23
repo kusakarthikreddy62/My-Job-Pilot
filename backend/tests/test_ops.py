@@ -12,6 +12,8 @@ from app.services.ai_service import AIUnavailable, parse_json
 from app.services.docx_export import text_to_docx
 from scripts.backup_sqlite import backup, sqlite_path
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
 
 class TestRateLimit(unittest.TestCase):
     def test_blocks_after_limit_and_recovers(self):
@@ -105,6 +107,16 @@ class TestCodingPublicView(unittest.TestCase):
             self.assertNotIn("tests", v)
             self.assertNotIn("java_check", v)
             self.assertIn("python", public_view(p, with_solution=True))
+
+
+class TestContainerStartupConfig(unittest.TestCase):
+    def test_render_migrates_before_execing_uvicorn_and_keeps_health_check(self):
+        dockerfile = (PROJECT_ROOT / "backend" / "Dockerfile").read_text(encoding="utf-8")
+        render_config = (PROJECT_ROOT / "render.yaml").read_text(encoding="utf-8")
+
+        self.assertIn("CMD [\"sh\", \"-c\", \"alembic upgrade head && exec uvicorn ", dockerfile)
+        self.assertNotIn("preDeployCommand:", render_config)
+        self.assertIn("healthCheckPath: /api/health", render_config)
 
 
 if __name__ == "__main__":

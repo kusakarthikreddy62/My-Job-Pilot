@@ -48,5 +48,7 @@ describe('Login page', () => {
     render(<MemoryRouter><ThemeProvider><AuthProvider><Login /></AuthProvider></ThemeProvider></MemoryRouter>)
     expect(screen.getByText('Your Career Journey, Guided by AI.')).toBeInTheDocument()
     expect(screen.getByText(/never applies to jobs for you/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continue as local test user' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('Email')).not.toBeInTheDocument()
   })
 })

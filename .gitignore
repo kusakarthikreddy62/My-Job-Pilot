@@ -15,8 +15,10 @@ dist/
 *.pfx
 *service*account*.json
 firebase*.json
+!/firebase.json
 credentials*.json
 .vercel/
+.firebase/
 coverage/
 .coverage
 coverage.xml
