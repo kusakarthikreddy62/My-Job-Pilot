@@ -52,7 +52,6 @@ ATTRIBUTION = {
 }
 
 ADZUNA_MAX_PAGES = 3
-ARBEITNOW_MAX_PAGES = 3
 ARBEITNOW_HOST = "www.arbeitnow.com"
 
 
@@ -230,36 +229,13 @@ async def fetch_remotive(q: str | None, **_) -> list[dict]:
 
 
 async def fetch_arbeitnow(q: str | None, **_) -> list[dict]:
-    out: list[dict] = []
-    next_url: str | None = "https://www.arbeitnow.com/api/job-board-api?page=1"
-    seen: set[str] = set()
-
-    for _ in range(ARBEITNOW_MAX_PAGES):
-        if not next_url or next_url in seen or not _is_safe_arbeitnow_url(next_url):
-            break
-        seen.add(next_url)
-        try:
-            payload = await _get_json(next_url, {})
-        except Exception as exc:
-            if out:
-                if isinstance(exc, RuntimeError):
-                    detail = "Partial results; later page quota reached"
-                else:
-                    detail = "Partial results; later page unavailable"
-                raise PartialProviderResult(out, detail) from exc
-            raise
-        try:
-            if not isinstance(payload, dict):
-                raise TypeError("malformed provider response")
-            out.extend(parse_arbeitnow(payload))
-            links = payload.get("links")
-        except Exception as exc:
-            if out:
-                raise PartialProviderResult(out, "Partial results; later page unavailable") from exc
-            raise
-        next_url = links.get("next") if isinstance(links, dict) else None
-
-    return out
+    url = "https://www.arbeitnow.com/api/job-board-api?page=1"
+    if not _is_safe_arbeitnow_url(url):
+        return []
+    payload = await _get_json(url, {})
+    if not isinstance(payload, dict):
+        raise TypeError("malformed provider response")
+    return parse_arbeitnow(payload)
 
 
 def _is_safe_arbeitnow_url(url: str) -> bool:

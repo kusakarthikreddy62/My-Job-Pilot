@@ -695,109 +695,65 @@ def test_adzuna_failure_is_propagated_for_source_isolation(monkeypatch):
         asyncio.run(job_sources.fetch_adzuna("python"))
 
 
-def test_arbeitnow_partial_result_on_later_page_timeout(monkeypatch):
+def test_arbeitnow_first_page_timeout(monkeypatch):
     from app.services import job_sources
 
-    async def first_then_timeout(url, params):
-        if url.endswith("page=1"):
-            return {
-                "data": [{
-                    "slug": "job-1", "title": "Python Developer", "company_name": "Acme",
-                    "location": "Berlin", "url": "https://example.com/1",
-                    "description": "Python", "created_at": "2026-12-01T00:00:00Z",
-                    "remote": False, "job_types": ["full time"], "tags": ["Python"],
-                }],
-                "links": {"next": "https://www.arbeitnow.com/api/job-board-api?page=2"},
-            }
+    async def timeout(url, params):
         raise TimeoutError("timed out")
 
-    monkeypatch.setattr(job_sources, "_get_json", first_then_timeout)
+    monkeypatch.setattr(job_sources, "_get_json", timeout)
 
-    with pytest.raises(job_sources.PartialProviderResult) as exc:
+    with pytest.raises(TimeoutError, match="timed out"):
         asyncio.run(job_sources.fetch_arbeitnow("python"))
 
-    assert len(exc.value.jobs) == 1
-    assert exc.value.jobs[0]["title"] == "Python Developer"
-    assert exc.value.error == "Partial results; later page unavailable"
 
-
-def test_arbeitnow_partial_result_on_later_page_429(monkeypatch):
+def test_arbeitnow_first_page_429(monkeypatch):
     from app.services import job_sources
 
-    async def first_then_quota(url, params):
-        if url.endswith("page=1"):
-            return {
-                "data": [{
-                    "slug": "job-1", "title": "Python Developer", "company_name": "Acme",
-                    "location": "Berlin", "url": "https://example.com/1",
-                    "description": "Python", "created_at": "2026-12-01T00:00:00Z",
-                    "remote": False, "job_types": ["full time"], "tags": [],
-                }],
-                "links": {"next": "https://www.arbeitnow.com/api/job-board-api?page=2"},
-            }
+    async def quota(url, params):
         raise RuntimeError("rate limit / quota reached")
 
-    monkeypatch.setattr(job_sources, "_get_json", first_then_quota)
+    monkeypatch.setattr(job_sources, "_get_json", quota)
 
-    with pytest.raises(job_sources.PartialProviderResult) as exc:
+    with pytest.raises(RuntimeError, match="quota"):
         asyncio.run(job_sources.fetch_arbeitnow("python"))
 
-    assert len(exc.value.jobs) == 1
-    assert exc.value.error == "Partial results; later page quota reached"
 
-
-def test_arbeitnow_partial_result_on_malformed_later_page(monkeypatch):
+def test_arbeitnow_first_page_malformed(monkeypatch):
     from app.services import job_sources
 
-    async def first_then_malformed(url, params):
-        if url.endswith("page=1"):
-            return {
-                "data": [{
-                    "slug": "job-1", "title": "Python Developer", "company_name": "Acme",
-                    "location": "Berlin", "url": "https://example.com/1",
-                    "description": "Python", "created_at": "2026-12-01T00:00:00Z",
-                    "remote": False, "job_types": ["full time"], "tags": [],
-                }],
-                "links": {"next": "https://www.arbeitnow.com/api/job-board-api?page=2"},
-            }
+    async def malformed(url, params):
         return ["malformed", "not", "a", "provider", "object"]
 
-    monkeypatch.setattr(job_sources, "_get_json", first_then_malformed)
+    monkeypatch.setattr(job_sources, "_get_json", malformed)
 
-    with pytest.raises(job_sources.PartialProviderResult) as exc:
+    with pytest.raises(TypeError, match="malformed provider response"):
         asyncio.run(job_sources.fetch_arbeitnow("python"))
 
-    assert len(exc.value.jobs) == 1
-    assert exc.value.error == "Partial results; later page unavailable"
 
-
-def test_arbeitnow_follows_next_pagination(monkeypatch):
+def test_arbeitnow_fetches_only_first_page(monkeypatch):
     from app.services import job_sources
 
     calls = []
 
     async def fake_get(url, params):
         calls.append(url)
-        page = "1" if url.endswith("page=1") else "2"
         return {
             "data": [{
-                "slug": f"job-{page}", "title": f"Developer {page}", "company_name": "Acme",
-                "location": "Berlin", "url": f"https://example.com/{page}",
+                "slug": "job-1", "title": "Developer 1", "company_name": "Acme",
+                "location": "Berlin", "url": "https://example.com/1",
                 "description": "Python", "created_at": "2026-12-01T00:00:00Z",
                 "remote": False, "job_types": ["full time"], "tags": ["Python"],
             }],
-            "links": {"next": "https://www.arbeitnow.com/api/job-board-api?page=2" if page == "1" else None},
+            "links": {"next": "https://www.arbeitnow.com/api/job-board-api?page=2"},
         }
 
     monkeypatch.setattr(job_sources, "_get_json", fake_get)
 
     jobs = asyncio.run(job_sources.fetch_arbeitnow("python"))
 
-    assert len(jobs) == 2
-    assert calls == [
-        "https://www.arbeitnow.com/api/job-board-api?page=1",
-        "https://www.arbeitnow.com/api/job-board-api?page=2",
-    ]
+    assert len(jobs) == 1
+    assert calls == ["https://www.arbeitnow.com/api/job-board-api?page=1"]
 
 
 def test_arbeitnow_missing_malformed_and_loop_next_links(monkeypatch):
@@ -832,30 +788,29 @@ def test_arbeitnow_missing_malformed_and_loop_next_links(monkeypatch):
         assert len(calls) == 1
 
 
-def test_arbeitnow_maximum_page_limit(monkeypatch):
+def test_arbeitnow_does_not_fetch_next_url(monkeypatch):
     from app.services import job_sources
 
     calls = []
 
     async def fake_get(url, params):
         calls.append(url)
-        page = int(url.rsplit("=", 1)[1])
         return {
             "data": [{
-                "slug": f"job-{page}", "title": f"Developer {page}", "company_name": "Acme",
-                "location": "Berlin", "url": f"https://example.com/{page}",
+                "slug": "job-1", "title": "Developer 1", "company_name": "Acme",
+                "location": "Berlin", "url": "https://example.com/1",
                 "description": "Python", "created_at": "2026-12-01T00:00:00Z",
                 "remote": False, "job_types": ["full time"], "tags": [],
             }],
-            "links": {"next": f"https://www.arbeitnow.com/api/job-board-api?page={page + 1}"},
+            "links": {"next": "https://www.arbeitnow.com/api/job-board-api?page=2"},
         }
 
     monkeypatch.setattr(job_sources, "_get_json", fake_get)
 
     jobs = asyncio.run(job_sources.fetch_arbeitnow("python"))
 
-    assert len(jobs) == 3
-    assert len(calls) == 3
+    assert len(jobs) == 1
+    assert calls == ["https://www.arbeitnow.com/api/job-board-api?page=1"]
 
 
 def test_duplicate_removal_across_provider_pages(monkeypatch):
